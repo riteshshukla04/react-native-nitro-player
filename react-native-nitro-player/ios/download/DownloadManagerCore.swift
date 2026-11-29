@@ -788,15 +788,18 @@ final class DownloadManagerCore: NSObject {
     }
   }
 
-  // A queued download whose task iOS may be running.
+  // A queued download whose task iOS may be running. Such a task has so far read `.suspended`,
+  // but `.running` is taken too: a queued task we started ourselves is never left `.pending`.
   private func isQueued(_ downloadId: String, _ task: URLSessionDownloadTask) -> Bool {
-    return task.state == .suspended && taskMetadata[downloadId]?.state == .pending
+    return (task.state == .suspended || task.state == .running)
+      && taskMetadata[downloadId]?.state == .pending
   }
 
   // Keeps `maxConcurrentDownloads` transfers going, downloading ones first, then the earliest
   // created. Call on `queue`.
   private func enforceConcurrencyLimit() {
-    let limit = Int(config.maxConcurrentDownloads ?? 3)
+    // Not below 0: prefix and dropFirst trap on a negative count
+    let limit = max(0, Int(config.maxConcurrentDownloads ?? 3))
     // Slots are counted from our own state, as in hasFreeDownloadSlot: a task resumed a moment
     // ago may not report `.running` yet. Ordered by download, not by task: a requeued download
     // gets a new task identifier.
@@ -835,6 +838,8 @@ final class DownloadManagerCore: NSObject {
   // finished in the background before the cancel took effect completes as usual instead.
   // Call on `queue`.
   private func requeue(downloadId: String, task: URLSessionDownloadTask) {
+    // Already on its way back to the queue: a second cancel would reset its bookkeeping
+    guard requeuedTasks[task.taskIdentifier] == nil else { return }
     requeuedTasks[task.taskIdentifier] = RequeuedTask()
     task.cancel(byProducingResumeData: { resumeData in
       self.queue.async(flags: .barrier) {
@@ -874,6 +879,15 @@ final class DownloadManagerCore: NSObject {
     } else if let track = trackMetadata[metadata.trackId], let url = URL(string: track.url) {
       replacement = backgroundSession.downloadTask(with: url)
     } else {
+      // Nothing to rebuild it from: fail it rather than leave a dead task holding its place
+      let error = DownloadError(
+        code: "REQUEUE_FAILED", message: "Could not recreate the queued download",
+        reason: .unknown, isRetryable: false)
+      taskMetadata[downloadId]?.state = .failed
+      taskMetadata[downloadId]?.error = error
+      notifyStateChange(
+        downloadId: downloadId, trackId: metadata.trackId, state: .failed, error: error)
+      startNextPendingDownload()
       return
     }
     replacement.taskDescription = task.taskDescription
