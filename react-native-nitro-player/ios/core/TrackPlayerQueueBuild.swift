@@ -504,7 +504,7 @@ extension TrackPlayerCore {
 
   /// Builds AVURLAsset options, attaching custom HTTP headers for remote (non-local) tracks.
   private func assetOptions(for track: TrackItem, isLocal: Bool) -> [String: Any] {
-    var options: [String: Any] = [AVURLAssetPreferPreciseDurationAndTimingKey: true]
+    var options: [String: Any] = [:]
     if !isLocal, let headers = httpHeaders(for: track) {
       // AVURLAssetHTTPHeaderFieldsKey is the de-facto mechanism for per-asset request
       // headers (also used by react-native-track-player). Applies to non-DRM HTTP(S).
