@@ -19,31 +19,22 @@ const createTestTrack = (id: string, songNumber: number): TrackItem => ({
 const wait = (ms: number) =>
   new Promise<void>(resolve => setTimeout(resolve, ms));
 
-// Track ids that have reported download progress, so the test can tell that the
-// first download is really running before it queues the others behind it.
-const trackIdsWithProgress = new Set<string>();
-DownloadManager.onDownloadProgress(progress => {
-  trackIdsWithProgress.add(progress.trackId);
-});
-
-// Track ids in the order their downloads started
+// Track ids in the order their downloads first reported progress, which is the order
+// they started transferring. Progress rather than the 'downloading' state, because
+// Android doesn't report that state when a queued download is launched. Only this
+// suite's tracks: another suite's cancelled downloads can still report progress.
 const startOrder: string[] = [];
-DownloadManager.onDownloadStateChange((_downloadId, trackId, state) => {
-  if (state === 'downloading' && !startOrder.includes(trackId)) {
-    startOrder.push(trackId);
+DownloadManager.onDownloadProgress(progress => {
+  if (
+    progress.trackId.startsWith('queue-order-') &&
+    !startOrder.includes(progress.trackId)
+  ) {
+    startOrder.push(progress.trackId);
   }
 });
 
-// False when no progress arrives in time (no network, or an unsigned simulator
+// False when not enough downloads start in time (no network, or an unsigned simulator
 // build, where background URLSession tasks fail before transferring a byte).
-const waitForProgress = async (trackId: string, timeoutMs: number) => {
-  const deadline = Date.now() + timeoutMs;
-  while (!trackIdsWithProgress.has(trackId) && Date.now() < deadline) {
-    await wait(100);
-  }
-  return trackIdsWithProgress.has(trackId);
-};
-
 const waitForStartCount = async (count: number, timeoutMs: number) => {
   const deadline = Date.now() + timeoutMs;
   while (startOrder.length < count && Date.now() < deadline) {
@@ -76,14 +67,13 @@ describe('DownloadManager - queued downloads start in the order they were added'
     await DownloadManager.deleteAllDownloads();
 
     // With a single slot, the first download takes it and the rest wait in the queue
-    trackIdsWithProgress.clear();
+    startOrder.length = 0;
     downloadIds.clear();
     const first = createTestTrack('queue-order-a', 4);
     downloadIds.set(first.id, await DownloadManager.downloadTrack(first));
-    firstIsDownloading = await waitForProgress(first.id, 15000);
+    firstIsDownloading = await waitForStartCount(1, 15000);
     if (!firstIsDownloading) return;
 
-    startOrder.length = 0;
     for (const track of queuedTracks) {
       downloadIds.set(track.id, await DownloadManager.downloadTrack(track));
     }
@@ -105,14 +95,16 @@ describe('DownloadManager - queued downloads start in the order they were added'
     }
 
     // Free the slot over and over by cancelling whichever download holds it
-    let running = 'queue-order-a';
     for (let started = 1; started <= queuedTracks.length; started++) {
+      const running = startOrder[started - 1];
       await DownloadManager.cancelDownload(downloadIds.get(running)!);
-      if (!(await waitForStartCount(started, 20000))) break;
-      running = startOrder[started - 1];
+      if (!(await waitForStartCount(started + 1, 20000))) break;
     }
     console.log(`[queue-order] start order: ${startOrder.join(', ')}`);
 
-    expect(startOrder).toEqual(queuedTracks.map(track => track.id));
+    expect(startOrder).toEqual([
+      'queue-order-a',
+      ...queuedTracks.map(track => track.id),
+    ]);
   });
 });
