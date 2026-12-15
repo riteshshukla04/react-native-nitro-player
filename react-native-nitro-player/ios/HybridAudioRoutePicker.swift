@@ -15,14 +15,20 @@ class HybridAudioRoutePicker: HybridAudioRoutePickerSpec {
     return getSizeOf(self)
   }
 
+  // One picker view, created once and never destroyed. Since iOS 27 (for an app built with the iOS 27
+  // SDK) AVRoutePickerView's dealloc dismisses the system media controls, so a view released right
+  // after the tap closes the picker before it shows. Releasing it on a later tap isn't safe either:
+  // the dismiss is system-wide and would close the picker that tap has just opened.
+  @MainActor private static let pickerView: AVRoutePickerView = {
+    let view = AVRoutePickerView(frame: CGRect(x: 0, y: 0, width: 44, height: 44))
+    view.alpha = 0
+    view.isUserInteractionEnabled = false
+    view.accessibilityElementsHidden = true
+    return view
+  }()
+
   func showRoutePicker() throws {
     DispatchQueue.main.async {
-      // Create AVRoutePickerView
-      let routePickerView = AVRoutePickerView()
-      routePickerView.frame = CGRect(x: 0, y: 0, width: 44, height: 44)
-      routePickerView.tintColor = .systemBlue
-      routePickerView.activeTintColor = .systemBlue
-
       // Get the key window
       guard
         let window = UIApplication.shared.connectedScenes
@@ -34,21 +40,18 @@ class HybridAudioRoutePicker: HybridAudioRoutePickerSpec {
         return
       }
 
-      // Add the route picker to the window temporarily
-      window.addSubview(routePickerView)
+      // The picker is presented from the view's window, so it stays in the current key window
+      let routePickerView = Self.pickerView
+      if routePickerView.window !== window {
+        window.addSubview(routePickerView)
+      }
 
       // Trigger the route picker button programmatically
-      for view in routePickerView.subviews {
-        if let button = view as? UIButton {
-          button.sendActions(for: .touchUpInside)
-          break
-        }
+      guard let button = routePickerView.subviews.lazy.compactMap({ $0 as? UIButton }).first else {
+        NitroPlayerLogger.log("HybridAudioRoutePicker", "Could not find the route picker button")
+        return
       }
-
-      // Remove the view after a short delay
-      DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-        routePickerView.removeFromSuperview()
-      }
+      button.sendActions(for: .touchUpInside)
     }
   }
 }
