@@ -9,10 +9,11 @@ ios/
 build/
 dist/
 coverage/
-example/
+apps/example/
 *.md
 docs/
 # Copies of nitro-player-core; lint and format the source in nitro-player-core
-react-native-nitro-player/core/
+packages/react-native-nitro-player/core/
 # The NitroUI workspace has its own toolchain
-nitro-ui/
+packages/nitro-ui-player/
+apps/nitro-ui-example/

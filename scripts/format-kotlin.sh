@@ -3,12 +3,12 @@
 set -e
 
 KOTLIN_DIRS=(
-  "react-native-nitro-player/android/src/main/java"
-  "nitro-player-core/android/src/main/java"
-  "nitro-player-core/android/src/cast/java"
-  "nitro-player-core/android/src/nocast/java"
-  "nitro-ui/nitro-ui-player/android/src/main/java"
-  "example/android/app/src/main/java"
+  "packages/react-native-nitro-player/android/src/main/java"
+  "packages/nitro-player-core/android/src/main/java"
+  "packages/nitro-player-core/android/src/cast/java"
+  "packages/nitro-player-core/android/src/nocast/java"
+  "packages/nitro-ui-player/android/src/main/java"
+  "apps/example/android/app/src/main/java"
 )
 
 if which ktlint >/dev/null; then

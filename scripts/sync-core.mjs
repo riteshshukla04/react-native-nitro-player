@@ -6,11 +6,11 @@ import { fileURLToPath } from 'node:url'
 // and publishes it. Only changed files are copied, keeping their timestamps, so a sync does not force a
 // native rebuild. `--watch` keeps syncing while you edit nitro-player-core.
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const core = join(root, 'nitro-player-core')
-const frameworks = ['react-native-nitro-player', 'nitro-ui/nitro-ui-player'].filter((framework) =>
+const core = join(root, 'packages', 'nitro-player-core')
+const frameworks = ['packages/react-native-nitro-player', 'packages/nitro-ui-player'].filter((framework) =>
   existsSync(join(root, framework, 'package.json'))
 )
-const skipped = ['node_modules', 'build', 'tsconfig.json', 'README.md']
+const skipped = ['node_modules', 'build', 'tsconfig.json', 'README.md', '.prettierrc.json']
 const kept = []
 
 function normalized(path) {

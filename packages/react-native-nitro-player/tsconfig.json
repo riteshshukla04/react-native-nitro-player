@@ -1,8 +1,5 @@
 {
-  "include": [
-    "src",
-    "core/src"
-  ],
+  "include": ["src", "core/src"],
   "compilerOptions": {
     "composite": true,
     "outDir": "lib",
@@ -12,9 +9,7 @@
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "jsx": "react",
-    "lib": [
-      "esnext"
-    ],
+    "lib": ["esnext"],
     "module": "esnext",
     "moduleResolution": "node",
     "noEmit": false,

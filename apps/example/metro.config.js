@@ -9,7 +9,7 @@ const path = require('path');
  * @type {import('@react-native/metro-config').MetroConfig}
  */
 const config = {
-  watchFolders: [path.resolve(__dirname, '..')],
+  watchFolders: [path.resolve(__dirname, '../..')],
 };
 
 const mergedConfig = mergeConfig(getDefaultConfig(__dirname), config);

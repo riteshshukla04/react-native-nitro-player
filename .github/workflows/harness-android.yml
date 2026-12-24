@@ -35,29 +35,29 @@ on:
       - main
     paths:
       - ".github/workflows/harness-android.yml"
-      - "example/android/**"
-      - "example/__tests__/**"
-      - "example/rn-harness.config.mjs"
-      - "example/jest.harness.config.mjs"
-      - "react-native-nitro-player/android/**"
-      - "nitro-player-core/android/**"
-      - "react-native-nitro-player/src/**"
-      - "nitro-player-core/src/**"
-      - "react-native-nitro-player/nitrogen/**"
+      - "apps/example/android/**"
+      - "apps/example/__tests__/**"
+      - "apps/example/rn-harness.config.mjs"
+      - "apps/example/jest.harness.config.mjs"
+      - "packages/react-native-nitro-player/android/**"
+      - "packages/nitro-player-core/android/**"
+      - "packages/react-native-nitro-player/src/**"
+      - "packages/nitro-player-core/src/**"
+      - "packages/react-native-nitro-player/nitrogen/**"
       - "**/bun.lock"
       - "**/react-native.config.js"
   pull_request:
     paths:
       - ".github/workflows/harness-android.yml"
-      - "example/android/**"
-      - "example/__tests__/**"
-      - "example/rn-harness.config.mjs"
-      - "example/jest.harness.config.mjs"
-      - "react-native-nitro-player/android/**"
-      - "nitro-player-core/android/**"
-      - "react-native-nitro-player/src/**"
-      - "nitro-player-core/src/**"
-      - "react-native-nitro-player/nitrogen/**"
+      - "apps/example/android/**"
+      - "apps/example/__tests__/**"
+      - "apps/example/rn-harness.config.mjs"
+      - "apps/example/jest.harness.config.mjs"
+      - "packages/react-native-nitro-player/android/**"
+      - "packages/nitro-player-core/android/**"
+      - "packages/react-native-nitro-player/src/**"
+      - "packages/nitro-player-core/src/**"
+      - "packages/react-native-nitro-player/nitrogen/**"
       - "**/bun.lock"
       - "**/react-native.config.js"
 
@@ -103,15 +103,15 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-            example/android/.gradle
-            example/android/app/.cxx
+            apps/example/android/.gradle
+            apps/example/android/app/.cxx
           key: ${{ runner.os }}-gradle-${{ env.DEVICE_ARCH }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
           restore-keys: |
             ${{ runner.os }}-gradle-${{ env.DEVICE_ARCH }}-
             ${{ runner.os }}-gradle-
 
       - name: Build Android app
-        working-directory: example/android
+        working-directory: apps/example/android
         run: ./gradlew :app:assembleDebug --no-daemon --build-cache -PreactNativeArchitectures=${{ env.DEVICE_ARCH }}
 
       - name: Enable KVM group perms
@@ -148,7 +148,7 @@ jobs:
       - name: Run Harness E2E tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          working-directory: example
+          working-directory: apps/example
           api-level: ${{ env.DEVICE_API_LEVEL }}
           arch: ${{ env.DEVICE_ARCH }}
           force-avd-creation: false
@@ -163,5 +163,5 @@ jobs:
 
       - name: Stop Gradle Daemon
         if: always()
-        working-directory: example/android
+        working-directory: apps/example/android
         run: ./gradlew --stop

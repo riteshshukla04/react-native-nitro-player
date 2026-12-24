@@ -25,7 +25,8 @@
   "scripts": {
     "prepack": "node ../../scripts/sync-core.mjs && nitrogen",
     "typecheck": "node ../../scripts/sync-core.mjs && tsc --noEmit",
-    "specs": "node ../../scripts/sync-core.mjs && nitrogen"
+    "specs": "node ../../scripts/sync-core.mjs && nitrogen",
+    "release": "release-it"
   },
   "keywords": [
     "nitro-ui",
@@ -36,7 +37,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/riteshshukla04/react-native-nitro-player.git",
-    "directory": "nitro-ui/nitro-ui-player"
+    "directory": "packages/nitro-ui-player"
   },
   "author": "Ritesh Shukla <riteshshukla2381@gmail.com> (https://github.com/riteshshukla04)",
   "license": "MIT",
@@ -51,6 +52,7 @@
     "react": "^19.3.0"
   },
   "devDependencies": {
+    "@release-it/conventional-changelog": "^10.0.6",
     "@types/react": "19.3.0",
     "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
     "nitro-ui-core": "0.6.1",
@@ -58,6 +60,7 @@
     "nitro-ui-runtime": "0.6.1",
     "nitrogen": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
     "react": "19.3.0",
+    "release-it": "^19.2.4",
     "typescript": "^5.8.3"
   },
   "prettier": {
@@ -70,5 +73,70 @@
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
+  },
+  "release-it": {
+    "npm": {
+      "publish": true,
+      "skipChecks": true
+    },
+    "git": {
+      "commitMessage": "chore(nitro-ui): release ${version}",
+      "tagName": "nitro-ui-player-v${version}",
+      "tagMatch": "nitro-ui-player-v*",
+      "requireCleanWorkingDir": false
+    },
+    "github": {
+      "release": true,
+      "releaseName": "nitro-ui-player ${version}"
+    },
+    "hooks": {
+      "before:release": "bun run specs && bun run typecheck"
+    },
+    "plugins": {
+      "@release-it/conventional-changelog": {
+        "preset": {
+          "name": "conventionalcommits",
+          "types": [
+            {
+              "type": "feat",
+              "section": "✨ Features"
+            },
+            {
+              "type": "perf",
+              "section": "💨 Performance Improvements"
+            },
+            {
+              "type": "fix",
+              "section": "🐛 Bug Fixes"
+            },
+            {
+              "type": "chore(deps)",
+              "section": "🛠️ Dependency Upgrades"
+            },
+            {
+              "type": "docs",
+              "section": "📚 Documentation"
+            }
+          ]
+        },
+        "tagOpts": {
+          "prefix": "nitro-ui-player-v"
+        },
+        "commitsOpts": {
+          "path": [
+            ":(top)packages/nitro-ui-player",
+            ":(top)packages/nitro-player-core",
+            ":(top)apps/nitro-ui-example"
+          ]
+        },
+        "gitRawCommitsOpts": {
+          "path": [
+            ":(top)packages/nitro-ui-player",
+            ":(top)packages/nitro-player-core",
+            ":(top)apps/nitro-ui-example"
+          ]
+        }
+      }
+    }
   }
 }

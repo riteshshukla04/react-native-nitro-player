@@ -90,5 +90,5 @@ docs/.wrangler
 docs/.source/
 
 # Copies of nitro-player-core, written by scripts/sync-core.mjs
-react-native-nitro-player/core/
-nitro-ui/nitro-ui-player/core/
+packages/react-native-nitro-player/core/
+packages/nitro-ui-player/core/

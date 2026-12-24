@@ -15,7 +15,7 @@ import { test } from 'node:test'
 
 // The pure transforms run without Expo installed; app.plugin.js only wires them to Expo's mods
 const require = createRequire(import.meta.url)
-const plugin = '../../react-native-nitro-player/plugin'
+const plugin = '../../packages/react-native-nitro-player/plugin'
 const { resolveOptions } = require(`${plugin}/options.js`)
 const android = require(`${plugin}/android.js`)
 const ios = require(`${plugin}/ios.js`)

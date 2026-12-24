@@ -5,15 +5,15 @@
   "repository": "https://github.com/mrousavy/react-native-nitro-player.git",
   "author": "Ritesh Shukla <riteshshukla2381@gmail.com> (https://github.com/riteshshukla04)",
   "workspaces": [
-    "react-native-nitro-player",
-    "example"
+    "packages/react-native-nitro-player",
+    "apps/example"
   ],
   "scripts": {
-    "player": "bun --cwd react-native-nitro-player",
+    "player": "bun --cwd packages/react-native-nitro-player",
     "specs": "bun player specs",
     "sync-core": "node scripts/sync-core.mjs",
-    "typecheck:core": "tsc -p nitro-player-core",
-    "example": "bun --cwd example",
+    "typecheck:core": "tsc -p packages/nitro-player-core",
+    "example": "bun --cwd apps/example",
     "lint": "eslint \"**/*.{js,ts,tsx}\" --ignore-path .eslintignore",
     "lint:fix": "eslint \"**/*.{js,ts,tsx}\" --fix --ignore-path .eslintignore",
     "lint:ci": "eslint \"**/*.{js,ts,tsx}\" -f @jamesacarr/eslint-formatter-github-actions --ignore-path .eslintignore",
@@ -25,8 +25,8 @@
     "format:check:kotlin": "bash scripts/check-kotlin.sh",
     "format:swift": "bash scripts/format-swift.sh",
     "format:check:swift": "bash scripts/check-swift.sh",
-    "format:cpp": "find react-native-nitro-player/android/src/main/cpp -type f \\( -name '*.cpp' -o -name '*.hpp' -o -name '*.h' \\) -exec clang-format -i {} + || (echo 'clang-format not installed. Install with: brew install clang-format (macOS) or apt-get install clang-format (Linux)' && exit 0)",
-    "format:check:cpp": "find react-native-nitro-player/android/src/main/cpp -type f \\( -name '*.cpp' -o -name '*.hpp' -o -name '*.h' \\) -exec clang-format --dry-run --Werror {} + || (echo 'clang-format not installed. Install with: brew install clang-format (macOS) or apt-get install clang-format (Linux)' && exit 0)",
+    "format:cpp": "find packages/react-native-nitro-player/android/src/main/cpp -type f \\( -name '*.cpp' -o -name '*.hpp' -o -name '*.h' \\) -exec clang-format -i {} + || (echo 'clang-format not installed. Install with: brew install clang-format (macOS) or apt-get install clang-format (Linux)' && exit 0)",
+    "format:check:cpp": "find packages/react-native-nitro-player/android/src/main/cpp -type f \\( -name '*.cpp' -o -name '*.hpp' -o -name '*.h' \\) -exec clang-format --dry-run --Werror {} + || (echo 'clang-format not installed. Install with: brew install clang-format (macOS) or apt-get install clang-format (Linux)' && exit 0)",
     "fix-lint": "bun run lint:fix && bun run format:all",
     "postinstall": "node scripts/sync-core.mjs"
   },

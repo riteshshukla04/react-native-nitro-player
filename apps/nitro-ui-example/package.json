@@ -2,6 +2,9 @@
   "name": "nitro-ui-player-example",
   "private": true,
   "type": "module",
+  "workspaces": [
+    "../../packages/nitro-ui-player"
+  ],
   "scripts": {
     "postinstall": "node ../../scripts/sync-core.mjs && nitro-ui prepare",
     "start": "nitro-ui start",
