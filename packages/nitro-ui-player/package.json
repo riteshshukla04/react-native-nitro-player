@@ -1,6 +1,6 @@
 {
   "name": "nitro-ui-player",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Audio player for NitroUI with playlists, downloads, an equalizer, Google Cast, Android Auto and CarPlay. The NitroUI port of react-native-nitro-player.",
   "type": "module",
   "exports": {
