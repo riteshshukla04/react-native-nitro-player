@@ -34,14 +34,14 @@
     "LICENSE"
   ],
   "scripts": {
-    "postinstall": "[ -d ../nitro-player-core ] && node ../scripts/sync-core.mjs ; tsc || exit 0;",
-    "typecheck": "node ../scripts/sync-core.mjs && tsc --noEmit",
+    "postinstall": "[ -d ../nitro-player-core ] && node ../../scripts/sync-core.mjs ; tsc || exit 0;",
+    "typecheck": "node ../../scripts/sync-core.mjs && tsc --noEmit",
     "clean": "rm -rf android/build node_modules/**/android/build lib nitrogen tsconfig.tsbuildinfo core",
     "lint": "eslint \"**/*.{js,ts,tsx}\" --fix",
     "lint-ci": "eslint \"**/*.{js,ts,tsx}\" -f @jamesacarr/github-actions",
-    "typescript": "node ../scripts/sync-core.mjs && tsc",
-    "specs": "node ../scripts/sync-core.mjs && tsc && nitrogen --logLevel=\"debug\"",
-    "copy-readme": "cp ../README.md README.md",
+    "typescript": "node ../../scripts/sync-core.mjs && tsc",
+    "specs": "node ../../scripts/sync-core.mjs && tsc && nitrogen --logLevel=\"debug\"",
+    "copy-readme": "cp ../../README.md README.md",
     "release": "release-it",
     "build": "bun run clean && bun run specs && bun run typescript && bun run copy-readme"
   },
@@ -141,6 +141,7 @@
     "git": {
       "commitMessage": "chore: release ${version}",
       "tagName": "v${version}",
+      "tagMatch": "v[0-9]*",
       "requireCleanWorkingDir": false
     },
     "github": {
@@ -154,11 +155,11 @@
         "in": "package.json",
         "out": [
           {
-            "file": "../package.json",
+            "file": "../../package.json",
             "path": "version"
           },
           {
-            "file": "../example/package.json",
+            "file": "../../apps/example/package.json",
             "path": "version"
           }
         ]
@@ -187,6 +188,20 @@
               "type": "docs",
               "section": "📚 Documentation"
             }
+          ]
+        },
+        "commitsOpts": {
+          "path": [
+            ":/",
+            ":(top,exclude)packages/nitro-ui-player",
+            ":(top,exclude)apps/nitro-ui-example"
+          ]
+        },
+        "gitRawCommitsOpts": {
+          "path": [
+            ":/",
+            ":(top,exclude)packages/nitro-ui-player",
+            ":(top,exclude)apps/nitro-ui-example"
           ]
         }
       }

@@ -2,7 +2,7 @@
 
 The player every framework package shares: the Swift and Kotlin player (queue, playback, downloads, the equalizer, Google Cast, CarPlay, Android Auto and the notification controls), and the TypeScript types, hooks and helpers. It is not published on its own.
 
-`scripts/sync-core.mjs` copies this folder into `core/` inside each framework package, `react-native-nitro-player/core` and `nitro-ui/nitro-ui-player/core`, which builds and publishes it as part of that package. `bun install` runs the copy. After editing a file here, run `bun run sync-core`, or keep `bun run sync-core --watch` running next to Metro or the NitroUI dev server. Edit the files here, never the copies: the copies are read-only, and each sync replaces the ones whose source changed.
+`scripts/sync-core.mjs` copies this folder into `core/` inside each framework package, `packages/react-native-nitro-player/core` and `packages/nitro-ui-player/core`, which builds and publishes it as part of that package. `bun install` runs the copy. After editing a file here, run `bun run sync-core`, or keep `bun run sync-core --watch` running next to Metro or the NitroUI dev server. Edit the files here, never the copies: the copies are read-only, and each sync replaces the ones whose source changed.
 
 The Hybrid objects stay in the framework packages, because Nitrogen generates different spec signatures for React Native (Nitro Modules 0.35) and NitroUI (Nitro 1.0). They call into the shared managers here, such as `TrackPlayerCore`, `PlaylistManager` and `DownloadManagerCore`. The shared code reaches what else differs through names each framework package provides:
 

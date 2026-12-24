@@ -84,7 +84,7 @@ await PlayerQueue.loadPlaylist(playlistId, 0)
 await TrackPlayer.play()
 ```
 
-The repository's `nitro-ui/example` is a NitroUI app that plays a playlist with these APIs.
+The repository's `apps/nitro-ui-example` is a NitroUI app that plays a playlist with these APIs.
 
 ## Differences from react-native-nitro-player
 
@@ -97,7 +97,7 @@ The repository's `nitro-ui/example` is a NitroUI app that plays a playlist with 
 
 ## How it is built
 
-The player itself lives in the repository's `nitro-player-core`, which `scripts/sync-core.mjs` copies into this package's `core/` and npm publishes with it. This package adds what is NitroUI's:
+The player itself lives in the repository's `packages/nitro-player-core`, which `scripts/sync-core.mjs` copies into this package's `core/` and npm publishes with it. This package adds what is NitroUI's:
 
 - `src/specs`: the Nitro 1.0 specs, and `ios/Hybrid*.swift` and `android/.../Hybrid*.kt`, which implement them on top of the shared managers.
 - `src/platform`: the HybridObject instances, NitroUI's `Platform` and `TrackItem` with its `AnyJSON` payload, which the shared hooks and helpers import.

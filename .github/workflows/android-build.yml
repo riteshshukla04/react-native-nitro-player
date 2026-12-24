@@ -6,9 +6,9 @@ on:
   pull_request:
     branches: [main,V2]
     paths:
-      - 'react-native-nitro-player/android/**'
-      - 'nitro-player-core/android/**'
-      - 'example/android/**'
+      - 'packages/react-native-nitro-player/android/**'
+      - 'packages/nitro-player-core/android/**'
+      - 'apps/example/android/**'
   workflow_dispatch:
 
 jobs:
@@ -45,14 +45,14 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-            example/android/.gradle
-            example/android/app/build
+            apps/example/android/.gradle
+            apps/example/android/app/build
           key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
           restore-keys: |
             ${{ runner.os }}-gradle-
       - name: Build Android
-        working-directory: example/android
+        working-directory: apps/example/android
         run: ./gradlew assembleDebug --no-daemon
       - name: Compile without Google Cast
-        working-directory: example/android
+        working-directory: apps/example/android
         run: ./gradlew :react-native-nitro-player:compileDebugKotlin -PnitroPlayerCastEnabled=false --no-daemon
