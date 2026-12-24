@@ -4,7 +4,7 @@ import type {
   EqualizerPreset,
   EqualizerState,
   GainRange,
-} from '../types/EqualizerTypes'
+} from '../../core/src/types/EqualizerTypes'
 
 export interface Equalizer extends HybridObject<{
   android: 'kotlin'

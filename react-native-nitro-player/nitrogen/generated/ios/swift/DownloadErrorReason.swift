@@ -17,6 +17,8 @@ public extension DownloadErrorReason {
    */
   init?(fromString string: String) {
     switch string {
+      case "unknown":
+        self = .unknown
       case "network_error":
         self = .networkError
       case "storage_full":
@@ -29,8 +31,6 @@ public extension DownloadErrorReason {
         self = .invalidUrl
       case "timeout":
         self = .timeout
-      case "unknown":
-        self = .unknown
       default:
         return nil
     }
@@ -41,6 +41,8 @@ public extension DownloadErrorReason {
    */
   var stringValue: String {
     switch self {
+      case .unknown:
+        return "unknown"
       case .networkError:
         return "network_error"
       case .storageFull:
@@ -53,8 +55,6 @@ public extension DownloadErrorReason {
         return "invalid_url"
       case .timeout:
         return "timeout"
-      case .unknown:
-        return "unknown"
     }
   }
 }

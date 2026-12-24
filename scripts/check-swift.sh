@@ -4,6 +4,8 @@ set -e
 
 SWIFT_DIRS=(
   "react-native-nitro-player/ios"
+  "nitro-player-core/ios"
+  "nitro-ui/nitro-ui-player/ios"
   "example/ios"
 )
 

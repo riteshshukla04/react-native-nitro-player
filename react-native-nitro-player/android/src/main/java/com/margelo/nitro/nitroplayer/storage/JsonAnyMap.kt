@@ -11,6 +11,12 @@ import org.json.JSONObject
  */
 internal fun JSONObject.toAnyMap(): AnyMap = AnyMap.fromMap(toPlainMap(), true)
 
+/** `TrackItem.extraPayload` restored from the JSON nitro-player-core saves it as. */
+internal fun JSONObject.toExtraPayload(): AnyMap = toAnyMap()
+
+/** `TrackItem.extraPayload` as plain maps, lists and values, for nitro-player-core to save as JSON. */
+internal fun AnyMap.toPayloadMap(): Map<String, Any?> = toHashMap()
+
 private fun JSONObject.toPlainMap(): Map<String, Any?> = keys().asSequence().associateWith { key -> toPlainValue(get(key)) }
 
 private fun toPlainValue(value: Any?): Any? =

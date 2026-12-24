@@ -61,6 +61,35 @@ jobs:
         run: |
           cd react-native-nitro-player && bun run typecheck
 
+      - name: Type check nitro-player-core in place
+        run: bun run typecheck:core
+
+  typecheck-nitro-ui:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v1
+        with:
+          bun-version: latest
+
+      # nitro-ui/ is its own workspace: NitroUI pins React 19.3, the React Native example 19.2.
+      # Its postinstall copies nitro-player-core into nitro-ui-player and prepares the example.
+      - name: Install dependencies
+        working-directory: nitro-ui
+        run: bun install
+
+      - name: Type check nitro-ui-player
+        working-directory: nitro-ui/nitro-ui-player
+        run: bun run typecheck
+
+      - name: Type check the NitroUI example
+        working-directory: nitro-ui/example
+        run: bun run typecheck
+
   format-swift:
     runs-on: macos-latest
 

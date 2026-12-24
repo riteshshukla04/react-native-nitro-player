@@ -1,0 +1,74 @@
+{
+  "name": "nitro-ui-player",
+  "version": "0.1.0",
+  "description": "Audio player for NitroUI with playlists, downloads, an equalizer, Google Cast, Android Auto and CarPlay. The NitroUI port of react-native-nitro-player.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
+  "files": [
+    "src",
+    "core",
+    "ios",
+    "nitrogen/generated",
+    "android/nitro-ui.gradle",
+    "android/consumer-rules.pro",
+    "android/src",
+    "nitro.json",
+    "Package.swift",
+    "README.md"
+  ],
+  "scripts": {
+    "prepack": "node ../../scripts/sync-core.mjs && nitrogen",
+    "typecheck": "node ../../scripts/sync-core.mjs && tsc --noEmit",
+    "specs": "node ../../scripts/sync-core.mjs && nitrogen"
+  },
+  "keywords": [
+    "nitro-ui",
+    "nitro",
+    "audio",
+    "player"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/riteshshukla04/react-native-nitro-player.git",
+    "directory": "nitro-ui/nitro-ui-player"
+  },
+  "author": "Ritesh Shukla <riteshshukla2381@gmail.com> (https://github.com/riteshshukla04)",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/riteshshukla04/react-native-nitro-player/issues"
+  },
+  "homepage": "https://github.com/riteshshukla04/react-native-nitro-player#readme",
+  "peerDependencies": {
+    "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+    "nitro-ui-core": "^0.6.1",
+    "nitro-ui-renderer": "^0.6.1",
+    "react": "^19.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+    "nitro-ui-core": "0.6.1",
+    "nitro-ui-renderer": "0.6.1",
+    "nitro-ui-runtime": "0.6.1",
+    "nitrogen": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+    "react": "19.3.0",
+    "typescript": "^5.8.3"
+  },
+  "prettier": {
+    "quoteProps": "consistent",
+    "singleQuote": true,
+    "tabWidth": 2,
+    "trailingComma": "es5",
+    "useTabs": false,
+    "semi": false
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/"
+  }
+}

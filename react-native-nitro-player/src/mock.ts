@@ -28,11 +28,11 @@ import type { CarPlay as CarPlayType } from './specs/CarPlay.nitro'
 import type { Cast as CastType } from './specs/Cast.nitro'
 import type { DownloadManager as DownloadManagerType } from './specs/DownloadManager.nitro'
 import type { Equalizer as EqualizerType } from './specs/Equalizer.nitro'
-import type { PlayerState, TrackItem } from './types/PlayerQueue'
+import type { PlayerState, TrackItem } from '../core/src/types/PlayerQueue'
 import type {
   DownloadQueueStatus,
   DownloadStorageInfo,
-} from './types/DownloadTypes'
+} from '../core/src/types/DownloadTypes'
 import type {
   UseActualQueueResult,
   UseCastStateResult,
@@ -42,7 +42,7 @@ import type {
   UseEqualizerPresetsResult,
   UseEqualizerResult,
   UsePlaylistResult,
-} from './hooks'
+} from '../core/src/hooks'
 
 /** A HybridObject's own methods as jest mocks; listing every method keeps the mock in step with the spec */
 export type MockedHybridObject<T> = {

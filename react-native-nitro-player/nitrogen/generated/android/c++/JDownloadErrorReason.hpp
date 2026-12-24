@@ -42,6 +42,9 @@ namespace margelo::nitro::nitroplayer {
     static jni::alias_ref<JDownloadErrorReason> fromCpp(DownloadErrorReason value) {
       static const auto clazz = javaClassStatic();
       switch (value) {
+        case DownloadErrorReason::UNKNOWN:
+          static const auto fieldUNKNOWN = clazz->getStaticField<JDownloadErrorReason>("UNKNOWN");
+          return clazz->getStaticFieldValue(fieldUNKNOWN);
         case DownloadErrorReason::NETWORK_ERROR:
           static const auto fieldNETWORK_ERROR = clazz->getStaticField<JDownloadErrorReason>("NETWORK_ERROR");
           return clazz->getStaticFieldValue(fieldNETWORK_ERROR);
@@ -60,9 +63,6 @@ namespace margelo::nitro::nitroplayer {
         case DownloadErrorReason::TIMEOUT:
           static const auto fieldTIMEOUT = clazz->getStaticField<JDownloadErrorReason>("TIMEOUT");
           return clazz->getStaticFieldValue(fieldTIMEOUT);
-        case DownloadErrorReason::UNKNOWN:
-          static const auto fieldUNKNOWN = clazz->getStaticField<JDownloadErrorReason>("UNKNOWN");
-          return clazz->getStaticFieldValue(fieldUNKNOWN);
         default:
           std::string stringValue = std::to_string(static_cast<int>(value));
           throw std::invalid_argument("Invalid enum value (" + stringValue + "!");

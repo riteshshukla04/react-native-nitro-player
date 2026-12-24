@@ -4,8 +4,10 @@ set -e
 
 KOTLIN_DIRS=(
   "react-native-nitro-player/android/src/main/java"
-  "react-native-nitro-player/android/src/cast/java"
-  "react-native-nitro-player/android/src/nocast/java"
+  "nitro-player-core/android/src/main/java"
+  "nitro-player-core/android/src/cast/java"
+  "nitro-player-core/android/src/nocast/java"
+  "nitro-ui/nitro-ui-player/android/src/main/java"
   "example/android/app/src/main/java"
 )
 

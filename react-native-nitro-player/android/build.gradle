@@ -130,8 +130,11 @@ android {
           "${project.buildDir}/generated/source/codegen/java"
         ]
       }
-      // Cast SDK-backed sources, or no-op stubs with the same API when Cast is disabled.
-      java.srcDirs += [isCastEnabled() ? "src/cast/java" : "src/nocast/java"]
+      // nitro-player-core, synced into core/ by scripts/sync-core.mjs: the shared player code, and the
+      // Cast SDK-backed sources or no-op stubs with the same API when Cast is disabled.
+      java.srcDirs += ["../core/android/src/main/java"]
+      java.srcDirs += [isCastEnabled() ? "../core/android/src/cast/java" : "../core/android/src/nocast/java"]
+      res.srcDirs += ["../core/android/src/main/res"]
     }
   }
 }

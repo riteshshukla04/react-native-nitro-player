@@ -29,13 +29,13 @@ namespace margelo::nitro::nitroplayer {
    * An enum which can be represented as a JavaScript union (DownloadErrorReason).
    */
   enum class DownloadErrorReason {
-    NETWORK_ERROR      SWIFT_NAME(networkError) = 0,
-    STORAGE_FULL      SWIFT_NAME(storageFull) = 1,
-    FILE_NOT_FOUND      SWIFT_NAME(fileNotFound) = 2,
-    PERMISSION_DENIED      SWIFT_NAME(permissionDenied) = 3,
-    INVALID_URL      SWIFT_NAME(invalidUrl) = 4,
-    TIMEOUT      SWIFT_NAME(timeout) = 5,
-    UNKNOWN      SWIFT_NAME(unknown) = 6,
+    UNKNOWN      SWIFT_NAME(unknown) = 0,
+    NETWORK_ERROR      SWIFT_NAME(networkError) = 1,
+    STORAGE_FULL      SWIFT_NAME(storageFull) = 2,
+    FILE_NOT_FOUND      SWIFT_NAME(fileNotFound) = 3,
+    PERMISSION_DENIED      SWIFT_NAME(permissionDenied) = 4,
+    INVALID_URL      SWIFT_NAME(invalidUrl) = 5,
+    TIMEOUT      SWIFT_NAME(timeout) = 6,
   } CLOSED_ENUM;
 
 } // namespace margelo::nitro::nitroplayer
@@ -48,26 +48,26 @@ namespace margelo::nitro {
     static inline margelo::nitro::nitroplayer::DownloadErrorReason fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
       std::string unionValue = JSIConverter<std::string>::fromJSI(runtime, arg);
       switch (hashString(unionValue.c_str(), unionValue.size())) {
+        case hashString("unknown"): return margelo::nitro::nitroplayer::DownloadErrorReason::UNKNOWN;
         case hashString("network_error"): return margelo::nitro::nitroplayer::DownloadErrorReason::NETWORK_ERROR;
         case hashString("storage_full"): return margelo::nitro::nitroplayer::DownloadErrorReason::STORAGE_FULL;
         case hashString("file_not_found"): return margelo::nitro::nitroplayer::DownloadErrorReason::FILE_NOT_FOUND;
         case hashString("permission_denied"): return margelo::nitro::nitroplayer::DownloadErrorReason::PERMISSION_DENIED;
         case hashString("invalid_url"): return margelo::nitro::nitroplayer::DownloadErrorReason::INVALID_URL;
         case hashString("timeout"): return margelo::nitro::nitroplayer::DownloadErrorReason::TIMEOUT;
-        case hashString("unknown"): return margelo::nitro::nitroplayer::DownloadErrorReason::UNKNOWN;
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert \"" + unionValue + "\" to enum DownloadErrorReason - invalid value!");
       }
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, margelo::nitro::nitroplayer::DownloadErrorReason arg) {
       switch (arg) {
+        case margelo::nitro::nitroplayer::DownloadErrorReason::UNKNOWN: return JSIConverter<std::string>::toJSI(runtime, "unknown");
         case margelo::nitro::nitroplayer::DownloadErrorReason::NETWORK_ERROR: return JSIConverter<std::string>::toJSI(runtime, "network_error");
         case margelo::nitro::nitroplayer::DownloadErrorReason::STORAGE_FULL: return JSIConverter<std::string>::toJSI(runtime, "storage_full");
         case margelo::nitro::nitroplayer::DownloadErrorReason::FILE_NOT_FOUND: return JSIConverter<std::string>::toJSI(runtime, "file_not_found");
         case margelo::nitro::nitroplayer::DownloadErrorReason::PERMISSION_DENIED: return JSIConverter<std::string>::toJSI(runtime, "permission_denied");
         case margelo::nitro::nitroplayer::DownloadErrorReason::INVALID_URL: return JSIConverter<std::string>::toJSI(runtime, "invalid_url");
         case margelo::nitro::nitroplayer::DownloadErrorReason::TIMEOUT: return JSIConverter<std::string>::toJSI(runtime, "timeout");
-        case margelo::nitro::nitroplayer::DownloadErrorReason::UNKNOWN: return JSIConverter<std::string>::toJSI(runtime, "unknown");
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert DownloadErrorReason to JS - invalid value: "
                                     + std::to_string(static_cast<int>(arg)) + "!");
@@ -79,13 +79,13 @@ namespace margelo::nitro {
       }
       std::string unionValue = JSIConverter<std::string>::fromJSI(runtime, value);
       switch (hashString(unionValue.c_str(), unionValue.size())) {
+        case hashString("unknown"):
         case hashString("network_error"):
         case hashString("storage_full"):
         case hashString("file_not_found"):
         case hashString("permission_denied"):
         case hashString("invalid_url"):
         case hashString("timeout"):
-        case hashString("unknown"):
           return true;
         default:
           return false;

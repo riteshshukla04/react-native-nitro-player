@@ -4,6 +4,8 @@ A powerful audio player library for React Native with playlist management, playb
 
 Documentation: [https://nitroplayer.riteshshukla.in/](https://nitroplayer.riteshshukla.in/)
 
+For [NitroUI](https://www.npmjs.com/package/nitro-ui-cli) apps, use [`nitro-ui-player`](nitro-ui/nitro-ui-player), built from the same player.
+
 ## Installation
 
 ```bash
