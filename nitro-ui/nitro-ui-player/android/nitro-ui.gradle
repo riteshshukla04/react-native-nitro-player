@@ -1,0 +1,34 @@
+// Applied by NitroUI to its runtime library, which compiles this package's Kotlin sources.
+// The services, permissions and Cast options provider the player needs go into the app's
+// manifest instead, as NitroUI does not merge a package's: see README.md.
+
+def packageDirectory = buildscript.sourceFile.parent
+def media3Version = "1.9.3"
+
+android.defaultConfig {
+  consumerProguardFiles "${packageDirectory}/consumer-rules.pro"
+}
+// nitro-player-core, synced into core/ by scripts/sync-core.mjs: the shared player code, its
+// Google Cast sources and the notification strings, compiled into com.margelo.nitroui.runtime.R.
+android.sourceSets.main.java.srcDir("${packageDirectory}/../core/android/src/main/java")
+android.sourceSets.main.java.srcDir("${packageDirectory}/../core/android/src/cast/java")
+android.sourceSets.main.res.srcDir("${packageDirectory}/../core/android/src/main/res")
+
+dependencies {
+  implementation "androidx.media3:media3-exoplayer:$media3Version"
+  implementation "androidx.media3:media3-exoplayer-hls:$media3Version" // for .m3u8
+  implementation "androidx.media3:media3-exoplayer-dash:$media3Version"
+  implementation "androidx.media3:media3-exoplayer-smoothstreaming:$media3Version"
+  implementation "androidx.media3:media3-session:$media3Version"
+  implementation "androidx.media3:media3-common:$media3Version"
+  implementation "androidx.media:media:1.7.0"
+
+  // Google Cast: CastPlayer (drop-in Media3 Player), the Cast framework and the
+  // MediaRouter chooser/controller dialogs used by Cast.showCastPicker().
+  implementation "androidx.media3:media3-cast:$media3Version"
+  implementation "com.google.android.gms:play-services-cast-framework:21.5.0"
+  implementation "androidx.mediarouter:mediarouter:1.7.0"
+
+  // WorkManager for background downloads.
+  implementation "androidx.work:work-runtime-ktx:2.10.5"
+}

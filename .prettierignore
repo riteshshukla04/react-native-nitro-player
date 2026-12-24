@@ -14,3 +14,5 @@ example/
 docs/
 # Copies of nitro-player-core; lint and format the source in nitro-player-core
 react-native-nitro-player/core/
+# The NitroUI workspace has its own toolchain
+nitro-ui/

@@ -7,6 +7,7 @@ KOTLIN_DIRS=(
   "nitro-player-core/android/src/main/java"
   "nitro-player-core/android/src/cast/java"
   "nitro-player-core/android/src/nocast/java"
+  "nitro-ui/nitro-ui-player/android/src/main/java"
   "example/android/app/src/main/java"
 )
 
