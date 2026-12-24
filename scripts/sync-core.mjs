@@ -10,7 +10,7 @@ const core = join(root, 'packages', 'nitro-player-core')
 const frameworks = ['packages/react-native-nitro-player', 'packages/nitro-ui-player'].filter((framework) =>
   existsSync(join(root, framework, 'package.json'))
 )
-const skipped = ['node_modules', 'build', 'tsconfig.json', 'README.md']
+const skipped = ['node_modules', 'build', 'tsconfig.json', 'README.md', '.prettierrc.json']
 const kept = []
 
 function normalized(path) {
