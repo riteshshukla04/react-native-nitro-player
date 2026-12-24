@@ -106,6 +106,12 @@ export interface DownloadConfig {
   maxRetryAttempts?: number
   backgroundDownloadsEnabled?: boolean
   downloadArtwork?: boolean
+  /**
+   * Android only. Absolute path of the folder to save downloads in, for example one on a
+   * microSD card. Overrides `storageLocation`. The app must be allowed to write there:
+   * its own folder on the card (`/storage/<card id>/Android/data/<package>/files/...`)
+   * needs no permission. Downloads fail if the folder can't be written to.
+   */
   customDownloadPath?: string | null
   wifiOnlyDownloads?: boolean
 }

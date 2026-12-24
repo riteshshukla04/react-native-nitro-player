@@ -1,6 +1,10 @@
 package com.margelo.nitro.nitroplayer.download
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import androidx.core.content.ContextCompat
 import com.margelo.nitro.core.NullType
 import com.margelo.nitro.nitroplayer.*
 import com.margelo.nitro.nitroplayer.core.NitroPlayerLogger
@@ -60,7 +64,34 @@ class DownloadDatabase private constructor(
         // Restoring saved extraPayloads can need Nitro's native code, which a process started without JS has not loaded
         NitroPlayerHost.prepareNitro()
         loadFromDisk()
+        forgetExistenceOnVolumeChange()
     }
+
+    /** An SD card going in or out changes which files exist without any record changing. */
+    private fun forgetExistenceOnVolumeChange() {
+        val filter =
+            IntentFilter().apply {
+                addAction(Intent.ACTION_MEDIA_MOUNTED)
+                addAction(Intent.ACTION_MEDIA_UNMOUNTED)
+                addAction(Intent.ACTION_MEDIA_EJECT)
+                addAction(Intent.ACTION_MEDIA_REMOVED)
+                addAction(Intent.ACTION_MEDIA_BAD_REMOVAL)
+                addDataScheme("file")
+            }
+        val receiver =
+            object : BroadcastReceiver() {
+                override fun onReceive(
+                    context: Context,
+                    intent: Intent,
+                ) {
+                    synchronized(this@DownloadDatabase) { existenceCache.clear() }
+                }
+            }
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+    }
+
+    /** Missing for good, as opposed to on an SD card that isn't inserted right now. */
+    private fun isFileDeleted(path: String): Boolean = File(path).let { !it.exists() && !fileManager.isOnMissingVolume(it) }
 
     // Save Operations
     fun saveDownloadedTrack(
@@ -147,8 +178,10 @@ class DownloadDatabase private constructor(
             // Verify file still exists (memoized)
             if (!cachedFileExists(trackId, record.localPath)) {
                 // File was deleted externally, clean up record
-                downloadedTracks.remove(trackId)
-                saveToDisk()
+                if (isFileDeleted(record.localPath)) {
+                    downloadedTracks.remove(trackId)
+                    saveToDisk()
+                }
                 return null
             }
 
@@ -164,7 +197,7 @@ class DownloadDatabase private constructor(
             for ((trackId, record) in downloadedTracks) {
                 if (File(record.localPath).exists()) {
                     validTracks.add(recordToDownloadedTrack(record))
-                } else {
+                } else if (isFileDeleted(record.localPath)) {
                     invalidTrackIds.add(trackId)
                 }
             }
@@ -293,7 +326,7 @@ class DownloadDatabase private constructor(
             val trackIdsToRemove = mutableListOf<String>()
 
             for ((trackId, record) in downloadedTracks) {
-                if (!File(record.localPath).exists()) {
+                if (isFileDeleted(record.localPath)) {
                     NitroPlayerLogger.log(TAG, "Missing file for track $trackId: ${record.localPath}")
                     trackIdsToRemove.add(trackId)
                 }

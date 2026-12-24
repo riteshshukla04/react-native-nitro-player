@@ -149,6 +149,27 @@ const playlistDone = await DownloadManager.isPlaylistDownloaded('playlist-123');
 const partial = await DownloadManager.isPlaylistPartiallyDownloaded('playlist-123');
 ```
 
+## Saving to a microSD Card (Android)
+
+Set `customDownloadPath` to the full path of a folder on the card:
+
+```typescript
+DownloadManager.configure({
+  customDownloadPath:
+    '/storage/1A2B-3C4D/Android/data/com.yourapp/files/Music',
+})
+```
+
+`1A2B-3C4D` is the card's id and differs for every card, so look the path up at runtime instead of hardcoding it. Android's `Context.getExternalFilesDirs(null)` returns your app's folder on each volume, and the entry after the first is usually the SD card.
+
+- **Permissions:** your app's own folder (`Android/data/<package>/files`) needs none, but Android deletes it when the app is uninstalled. Other folders on the card are restricted on Android 10 and later. `content://` URIs are not supported.
+- **Existing downloads** stay where they are. Only new downloads use the new path.
+- **Errors:** if the card is missing or the folder can't be written to, the download fails with reason `file_not_found` or `permission_denied`. It never falls back to internal storage.
+- **Removing the card:** its tracks stop counting as downloaded and play from their URL. They come back when the card is inserted again.
+- **Your other files are safe:** `syncDownloads()` never deletes finished tracks or other files in a custom folder.
+- **Storage info:** `getStorageInfo()` reports free and total space for the card while this path is set.
+- **iOS** ignores this option.
+
 ## Storage Management
 
 ```typescript

@@ -35,6 +35,7 @@ class DownloadWorker(
         const val KEY_URL = "url"
         const val KEY_PLAYLIST_ID = "playlist_id"
         const val KEY_STORAGE_LOCATION = "storage_location"
+        const val KEY_CUSTOM_PATH = "custom_path"
         const val KEY_TRACK_JSON = "track_json"
 
         private const val NOTIFICATION_CHANNEL_ID = "nitro_player_downloads"
@@ -66,6 +67,8 @@ class DownloadWorker(
             val urlString = inputData.getString(KEY_URL) ?: return@withContext Result.failure()
             val storageLocationStr = inputData.getString(KEY_STORAGE_LOCATION) ?: StorageLocation.PRIVATE.name
 
+            val customPath = inputData.getString(KEY_CUSTOM_PATH)
+
             notificationId = BASE_NOTIFICATION_ID + trackId.hashCode().and(0x7FFFFF)
 
             val storageLocation =
@@ -89,7 +92,7 @@ class DownloadWorker(
                 // always released within the Android 14+ FGS timeout window.
                 val localPath =
                     withTimeout(MAX_DOWNLOAD_DURATION_MS) {
-                        downloadFile(downloadId, trackId, trackTitle, urlString, storageLocation)
+                        downloadFile(downloadId, trackId, trackTitle, urlString, storageLocation, customPath)
                     }
 
                 if (localPath != null) {
@@ -123,6 +126,8 @@ class DownloadWorker(
             } catch (e: Exception) {
                 val errorReason =
                     when {
+                        e is DownloadPathException -> e.reason
+                        e.message?.contains("EACCES") == true || e.message?.contains("EPERM") == true -> DownloadErrorReason.PERMISSION_DENIED
                         e.message?.contains("network", ignoreCase = true) == true -> DownloadErrorReason.NETWORK_ERROR
                         e.message?.contains("timeout", ignoreCase = true) == true -> DownloadErrorReason.TIMEOUT
                         e.message?.contains("space", ignoreCase = true) == true -> DownloadErrorReason.STORAGE_FULL
@@ -160,6 +165,7 @@ class DownloadWorker(
         trackTitle: String,
         urlString: String,
         storageLocation: StorageLocation,
+        customPath: String?,
     ): String? =
         withContext(Dispatchers.IO) {
             var connection: HttpURLConnection? = null
@@ -167,9 +173,11 @@ class DownloadWorker(
             var outputStream: FileOutputStream? = null
 
             try {
+                customPath?.let { fileManager.prepareCustomDir(it) }
+
                 // This download's own partial file: other downloads of the track write theirs,
                 // so resuming never picks up bytes this download didn't write
-                val partialFile = fileManager.getPartialFile(downloadId, storageLocation)
+                val partialFile = fileManager.getPartialFile(downloadId, storageLocation, customPath)
                 val existingBytes = partialFile.length()
 
                 val url = URL(urlString)
@@ -256,7 +264,7 @@ class DownloadWorker(
                 downloadManager.onProgress(downloadId, trackId, bytesDownloaded, totalBytes)
 
                 // Only a finished download takes the track's file name
-                val destinationFile = fileManager.createDownloadFile(trackId, storageLocation, finalExtension)
+                val destinationFile = fileManager.createDownloadFile(trackId, storageLocation, customPath, finalExtension)
                 fileManager.commitPartialFile(partialFile, destinationFile)
                 destinationFile.absolutePath
             } catch (e: CancellationException) {
