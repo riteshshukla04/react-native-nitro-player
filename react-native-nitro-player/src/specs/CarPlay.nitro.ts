@@ -1,5 +1,5 @@
 import type { HybridObject } from 'react-native-nitro-modules'
-import type { TrackItem } from '../types/PlayerQueue'
+import type { TrackItem } from '../../core/src/types/PlayerQueue'
 
 /**
  * CarPlay templates for audio apps, iOS only. Use it through `CarPlayHelper`.

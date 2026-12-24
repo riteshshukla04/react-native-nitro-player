@@ -12,3 +12,5 @@ coverage/
 example/
 *.md
 docs/
+# Copies of nitro-player-core; lint and format the source in nitro-player-core
+react-native-nitro-player/core/

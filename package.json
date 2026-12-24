@@ -11,6 +11,8 @@
   "scripts": {
     "player": "bun --cwd react-native-nitro-player",
     "specs": "bun player specs",
+    "sync-core": "node scripts/sync-core.mjs",
+    "typecheck:core": "tsc -p nitro-player-core",
     "example": "bun --cwd example",
     "lint": "eslint \"**/*.{js,ts,tsx}\" --ignore-path .eslintignore",
     "lint:fix": "eslint \"**/*.{js,ts,tsx}\" --fix --ignore-path .eslintignore",
@@ -25,7 +27,8 @@
     "format:check:swift": "bash scripts/check-swift.sh",
     "format:cpp": "find react-native-nitro-player/android/src/main/cpp -type f \\( -name '*.cpp' -o -name '*.hpp' -o -name '*.h' \\) -exec clang-format -i {} + || (echo 'clang-format not installed. Install with: brew install clang-format (macOS) or apt-get install clang-format (Linux)' && exit 0)",
     "format:check:cpp": "find react-native-nitro-player/android/src/main/cpp -type f \\( -name '*.cpp' -o -name '*.hpp' -o -name '*.h' \\) -exec clang-format --dry-run --Werror {} + || (echo 'clang-format not installed. Install with: brew install clang-format (macOS) or apt-get install clang-format (Linux)' && exit 0)",
-    "fix-lint": "bun run lint:fix && bun run format:all"
+    "fix-lint": "bun run lint:fix && bun run format:all",
+    "postinstall": "node scripts/sync-core.mjs"
   },
   "devDependencies": {
     "@babel/preset-env": "^7.28.3",

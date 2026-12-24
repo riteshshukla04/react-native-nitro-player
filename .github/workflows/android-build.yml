@@ -7,6 +7,7 @@ on:
     branches: [main,V2]
     paths:
       - 'react-native-nitro-player/android/**'
+      - 'nitro-player-core/android/**'
       - 'example/android/**'
   workflow_dispatch:
 

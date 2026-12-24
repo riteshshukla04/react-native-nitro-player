@@ -1,1 +1,1 @@
-export * from './lib/mock'
+export * from './lib/src/mock'

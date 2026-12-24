@@ -1,15 +1,9 @@
 import type { HybridObject } from 'react-native-nitro-modules'
+import type { TAudioDevice } from '../../core/src/types/AudioDevice'
 import type {
   TAudioOutput,
   TAudioOutputChangeReason,
-} from '../types/AudioOutput'
-
-export type TAudioDevice = {
-  id: number
-  name: string
-  type: number
-  isActive: boolean
-}
+} from '../../core/src/types/AudioOutput'
 
 /**
  * Audio output devices.

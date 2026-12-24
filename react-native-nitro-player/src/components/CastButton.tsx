@@ -6,9 +6,9 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native'
-import { Cast } from '../index'
-import { useCastState } from '../hooks/useCastState'
-import type { CastState } from '../specs/Cast.nitro'
+import { Cast } from '../platform/objects'
+import { useCastState } from '../../core/src/hooks/useCastState'
+import type { CastState } from '../../core/src/types/CastState'
 
 export interface CastButtonProps extends Omit<PressableProps, 'children'> {
   /** Icon size in points. Defaults to `24`. */

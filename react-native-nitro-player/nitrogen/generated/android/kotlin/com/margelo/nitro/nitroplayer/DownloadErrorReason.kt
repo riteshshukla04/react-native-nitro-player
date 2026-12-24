@@ -16,13 +16,13 @@ import com.facebook.proguard.annotations.DoNotStrip
 @DoNotStrip
 @Keep
 enum class DownloadErrorReason(@DoNotStrip @Keep val value: Int) {
-  NETWORK_ERROR(0),
-  STORAGE_FULL(1),
-  FILE_NOT_FOUND(2),
-  PERMISSION_DENIED(3),
-  INVALID_URL(4),
-  TIMEOUT(5),
-  UNKNOWN(6);
+  UNKNOWN(0),
+  NETWORK_ERROR(1),
+  STORAGE_FULL(2),
+  FILE_NOT_FOUND(3),
+  PERMISSION_DENIED(4),
+  INVALID_URL(5),
+  TIMEOUT(6);
 
   companion object
 }

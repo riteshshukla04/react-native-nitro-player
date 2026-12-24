@@ -1,5 +1,5 @@
 import type { HybridObject } from 'react-native-nitro-modules'
-import type { TrackItem } from '../types/PlayerQueue'
+import type { TrackItem } from '../../core/src/types/PlayerQueue'
 import type {
   DownloadConfig,
   DownloadTask,
@@ -11,7 +11,7 @@ import type {
   DownloadQueueStatus,
   DownloadError,
   PlaybackSource,
-} from '../types/DownloadTypes'
+} from '../../core/src/types/DownloadTypes'
 
 export interface DownloadManager extends HybridObject<{
   android: 'kotlin'

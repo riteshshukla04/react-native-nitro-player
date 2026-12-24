@@ -1,4 +1,5 @@
 import type { HybridObject } from 'react-native-nitro-modules'
+import type { RepeatMode } from '../../core/src/types/RepeatMode'
 import type {
   QueueOperation,
   Reason,
@@ -9,11 +10,11 @@ import type {
   Playlist,
   TimedMetadata,
   ShufflePlaylistOptions,
-} from '../types/PlayerQueue'
+} from '../../core/src/types/PlayerQueue'
 import type {
   NotificationButtonEvent,
   NotificationButtonState,
-} from '../types/NotificationButtons'
+} from '../../core/src/types/NotificationButtons'
 
 export interface PlayerQueue extends HybridObject<{
   android: 'kotlin'
@@ -79,8 +80,6 @@ export interface PlayerQueue extends HybridObject<{
     ) => void
   ): void
 }
-
-export type RepeatMode = 'off' | 'Playlist' | 'track'
 
 export interface TrackPlayer extends HybridObject<{
   android: 'kotlin'
