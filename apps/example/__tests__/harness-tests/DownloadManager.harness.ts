@@ -5,6 +5,7 @@ import {
   beforeEach,
   afterEach,
 } from 'react-native-harness';
+import { Platform } from 'react-native';
 import {
   DownloadManager,
   PlayerQueue,
@@ -604,6 +605,52 @@ describe('DownloadManager - Comprehensive Tests', () => {
       expect(() => {
         DownloadManager.configure({});
       }).not.toThrow();
+    });
+  });
+
+  describe('Custom download path', () => {
+    // Settles a download through its state changes; Android drops the task once it finishes
+    const download = (track: TrackItem) =>
+      new Promise<{ state: string; reason?: string }>((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('Download timed out')), 120000);
+        DownloadManager.onDownloadStateChange((_downloadId, trackId, state, error) => {
+          if (trackId !== track.id || (state !== 'completed' && state !== 'failed')) return;
+          clearTimeout(timer);
+          resolve({ state, reason: error?.reason });
+        });
+        DownloadManager.downloadTrack(track).catch(reject);
+      });
+
+    it('should save to the custom folder and survive a sync', async () => {
+      if (Platform.OS !== 'android') return;
+      const dir = '/data/data/com.example/files/custom-downloads';
+      DownloadManager.configure({ customDownloadPath: dir, autoRetry: false });
+
+      // ':' is not allowed in file names on an SD card
+      const track = { ...createTestTrack('1', 'Custom path'), id: 'custom:path:1' };
+      expect((await download(track)).state).toBe('completed');
+
+      const path = await DownloadManager.getLocalPath(track.id);
+      expect(path?.startsWith(`${dir}/custom_path_1-`)).toBe(true);
+
+      await DownloadManager.syncDownloads();
+      expect(await DownloadManager.isTrackDownloaded(track.id)).toBe(true);
+      expect((await DownloadManager.getStorageInfo()).totalDownloadedSize).toBeGreaterThan(0);
+    });
+
+    it('should fail when the SD card is not there or the folder is not writable', async () => {
+      if (Platform.OS !== 'android') return;
+      DownloadManager.configure({ customDownloadPath: '/storage/0000-0000/Music', autoRetry: false });
+      expect(await download({ ...createTestTrack('2', 'No card'), id: 'custom-no-card' })).toStrictEqual({
+        state: 'failed',
+        reason: 'file_not_found',
+      });
+
+      DownloadManager.configure({ customDownloadPath: '/system/music', autoRetry: false });
+      expect(await download({ ...createTestTrack('3', 'Read only'), id: 'custom-read-only' })).toStrictEqual({
+        state: 'failed',
+        reason: 'permission_denied',
+      });
     });
   });
 

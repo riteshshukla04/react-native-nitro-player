@@ -123,18 +123,23 @@ class DownloadManagerCore private constructor(
 
     private fun maxConcurrent(): Int = (config.maxConcurrentDownloads?.toInt() ?: 3).coerceAtLeast(1)
 
+    private fun customDownloadPath(): String? = config.customDownloadPath?.asSecondOrNull()?.takeIf { it.isNotBlank() }
+
     private fun enqueueDownloadWork(
         downloadId: String,
         track: TrackItem,
         playlistId: String?,
         policy: ExistingWorkPolicy = ExistingWorkPolicy.KEEP,
     ) {
+        val customPath = customDownloadPath()
         val constraints =
             Constraints
                 .Builder()
                 .setRequiredNetworkType(
                     if (config.wifiOnlyDownloads == true) NetworkType.UNMETERED else NetworkType.CONNECTED,
-                ).setRequiresStorageNotLow(true)
+                )
+                // This watches internal storage only, which must not hold up downloads to an SD card
+                .setRequiresStorageNotLow(customPath == null)
                 .build()
 
         val inputData =
@@ -145,6 +150,7 @@ class DownloadManagerCore private constructor(
                 DownloadWorker.KEY_URL to track.url,
                 DownloadWorker.KEY_PLAYLIST_ID to (playlistId ?: ""),
                 DownloadWorker.KEY_STORAGE_LOCATION to (config.storageLocation?.name ?: StorageLocation.PRIVATE.name),
+                DownloadWorker.KEY_CUSTOM_PATH to customPath,
                 DownloadWorker.KEY_TRACK_JSON to TrackItemJson.toJson(track),
             )
 
@@ -341,7 +347,7 @@ class DownloadManagerCore private constructor(
     fun deleteAllDownloads() = database.deleteAllDownloads()
 
     // Storage
-    fun getStorageInfo(): DownloadStorageInfo = fileManager.getStorageInfo()
+    fun getStorageInfo(): DownloadStorageInfo = fileManager.getStorageInfo(customDownloadPath())
 
     /** Validates all downloads and cleans up orphaned records */
     fun syncDownloads(): Int {

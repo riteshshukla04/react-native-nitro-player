@@ -1,12 +1,21 @@
 package com.margelo.nitro.nitroplayer.download
 
 import android.content.Context
+import android.net.Uri
 import android.os.Environment
 import android.os.StatFs
+import com.margelo.nitro.nitroplayer.DownloadErrorReason
 import com.margelo.nitro.nitroplayer.DownloadStorageInfo
 import com.margelo.nitro.nitroplayer.StorageLocation
 import java.io.File
 import java.io.IOException
+import java.util.UUID
+
+/** The app's `customDownloadPath` can't be written to; [reason] says why. */
+class DownloadPathException(
+    val reason: DownloadErrorReason,
+    message: String,
+) : IOException(message)
 
 /**
  * Manages file operations for downloaded tracks
@@ -21,6 +30,13 @@ class DownloadFileManager private constructor(
         // Unfinished downloads, one file per download id, apart from the finished tracks
         private const val PARTIAL_FOLDER = ".partial"
         private const val PARTIAL_EXTENSION = "part"
+
+        // Every custom folder ever downloaded to, so partial files left there can still be found
+        private const val PREFS_NAME = "NitroPlayerDownloadPaths"
+        private const val KEY_CUSTOM_DIRS = "custom_dirs"
+
+        // Not allowed in file names on FAT/exFAT, which SD cards use
+        private val UNSAFE_NAME_CHARS = Regex("[\\\\/:*?\"<>|\\x00-\\x1F]")
 
         @Volatile
         private var instance: DownloadFileManager? = null
@@ -52,20 +68,67 @@ class DownloadFileManager private constructor(
         }
     }
 
-    private fun destinationDir(storageLocation: StorageLocation): File =
-        when (storageLocation) {
-            StorageLocation.PRIVATE -> privateDownloadsDir
-            StorageLocation.PUBLIC -> publicDownloadsDir
+    private val prefs by lazy { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
+
+    private fun destinationDir(
+        storageLocation: StorageLocation,
+        customPath: String?,
+    ): File =
+        when {
+            customPath != null -> File(toFilePath(customPath))
+            storageLocation == StorageLocation.PUBLIC -> publicDownloadsDir
+            else -> privateDownloadsDir
         }
+
+    private fun toFilePath(path: String): String = if (path.startsWith("file://")) Uri.parse(path).path ?: path else path
+
+    /**
+     * Creates the custom download folder if needed.
+     * @throws DownloadPathException when it can't be used, rather than saving somewhere else
+     */
+    fun prepareCustomDir(customPath: String) {
+        val dir = File(toFilePath(customPath))
+        if (!dir.isAbsolute) {
+            throw DownloadPathException(DownloadErrorReason.FILE_NOT_FOUND, "customDownloadPath is not an absolute path: $customPath")
+        }
+        if (isOnMissingVolume(dir)) {
+            throw DownloadPathException(DownloadErrorReason.FILE_NOT_FOUND, "The storage for customDownloadPath is not mounted: $dir")
+        }
+        // Has the system create this app's own folder on every mounted volume, SD cards included
+        context.getExternalFilesDirs(null)
+        if (!(dir.isDirectory || dir.mkdirs() || dir.isDirectory) || !dir.canWrite()) {
+            throw DownloadPathException(DownloadErrorReason.PERMISSION_DENIED, "customDownloadPath is not writable: $dir")
+        }
+        synchronized(this) {
+            val known = customDirs()
+            if (dir.path !in known) prefs.edit().putStringSet(KEY_CUSTOM_DIRS, known + dir.path).apply()
+        }
+    }
+
+    private fun customDirs(): Set<String> = prefs.getStringSet(KEY_CUSTOM_DIRS, null)?.toSet() ?: emptySet()
+
+    /** True for a path on an SD card or USB drive that isn't mounted: its files are away, not deleted. */
+    fun isOnMissingVolume(file: File): Boolean {
+        if (!file.path.startsWith("/storage/")) return false
+        val state = Environment.getExternalStorageState(file)
+        return state != Environment.MEDIA_MOUNTED && state != Environment.MEDIA_MOUNTED_READ_ONLY
+    }
 
     fun createDownloadFile(
         trackId: String,
         storageLocation: StorageLocation,
+        customPath: String?,
         extension: String = "mp3",
     ): File {
         // Create unique filename based on trackId
-        val fileName = "$trackId.$extension"
-        return File(destinationDir(storageLocation), fileName)
+        val name = if (customPath != null) portableName(trackId) else trackId
+        return File(destinationDir(storageLocation, customPath), "$name.$extension")
+    }
+
+    // The hash keeps ids apart that differ only in replaced characters
+    private fun portableName(trackId: String): String {
+        val safe = UNSAFE_NAME_CHARS.replace(trackId, "_")
+        return if (safe == trackId) trackId else "$safe-${Integer.toHexString(trackId.hashCode())}"
     }
 
     /**
@@ -76,8 +139,9 @@ class DownloadFileManager private constructor(
     fun getPartialFile(
         downloadId: String,
         storageLocation: StorageLocation,
+        customPath: String?,
     ): File {
-        val partialDir = File(destinationDir(storageLocation), PARTIAL_FOLDER).apply { mkdirs() }
+        val partialDir = File(destinationDir(storageLocation, customPath), PARTIAL_FOLDER).apply { mkdirs() }
         return File(partialDir, "$downloadId.$PARTIAL_EXTENSION")
     }
 
@@ -91,19 +155,25 @@ class DownloadFileManager private constructor(
         }
     }
 
-    /** Deletes the download's partial file, in either storage location. */
+    /** Deletes the download's partial file, wherever it was being saved. */
     fun deletePartialFiles(downloadId: String) {
-        downloadDirs().forEach { File(File(it, PARTIAL_FOLDER), "$downloadId.$PARTIAL_EXTENSION").delete() }
+        partialParentDirs().forEach { File(File(it, PARTIAL_FOLDER), "$downloadId.$PARTIAL_EXTENSION").delete() }
     }
 
+    // The library's own folders. Custom ones are left out: they may hold files that aren't ours.
     private fun downloadDirs(): List<File> = listOf(privateDownloadsDir, publicDownloadsDir)
 
+    private fun partialParentDirs(): List<File> = downloadDirs() + customDirs().map(::File)
+
     private fun partialFiles(): List<File> =
-        downloadDirs().flatMap { dir ->
-            File(dir, PARTIAL_FOLDER).listFiles()?.filter { it.isFile } ?: emptyList()
+        partialParentDirs().flatMap { dir ->
+            File(dir, PARTIAL_FOLDER).listFiles()?.filter { it.isFile && isPartialName(it) } ?: emptyList()
         }
 
-    // Finished tracks only: the partial folder is skipped
+    private fun isPartialName(file: File): Boolean =
+        file.extension == PARTIAL_EXTENSION && runCatching { UUID.fromString(file.nameWithoutExtension) }.isSuccess
+
+    // Finished tracks in the library's own folders: the partial folder is skipped
     private fun trackFiles(): List<File> =
         downloadDirs().flatMap { dir ->
             dir.listFiles()?.filter { it.isFile } ?: emptyList()
@@ -127,7 +197,8 @@ class DownloadFileManager private constructor(
             0L
         }
 
-    fun getStorageInfo(): DownloadStorageInfo {
+    /** Free and total space are those of the volume that new downloads go to. */
+    fun getStorageInfo(customPath: String?): DownloadStorageInfo {
         var totalDownloadedSize = 0L
         var trackCount = 0
 
@@ -136,13 +207,20 @@ class DownloadFileManager private constructor(
             trackCount++
         }
 
-        // Get device storage info
-        val stat = StatFs(context.filesDir.path)
-        val availableSpace = stat.availableBytes
-        val totalSpace = stat.totalBytes
+        // Custom folders can hold other files, so only recorded downloads count there
+        val database = DownloadDatabase.getInstance(context)
+        val ownDirs = downloadDirs()
+        database.getAllDownloadedTracks().map { File(it.localPath) }.filter { it.parentFile !in ownDirs }.forEach { file ->
+            totalDownloadedSize += file.length()
+            trackCount++
+        }
+
+        val stat = statFs(customPath)
+        val availableSpace = stat?.availableBytes ?: 0L
+        val totalSpace = stat?.totalBytes ?: 0L
 
         // Get playlist count from database
-        val playlistCount = DownloadDatabase.getInstance(context).getAllDownloadedPlaylists().size
+        val playlistCount = database.getAllDownloadedPlaylists().size
 
         return DownloadStorageInfo(
             totalDownloadedSize = totalDownloadedSize.toDouble(),
@@ -151,6 +229,15 @@ class DownloadFileManager private constructor(
             availableSpace = availableSpace.toDouble(),
             totalSpace = totalSpace.toDouble(),
         )
+    }
+
+    // Null when the custom folder's volume isn't mounted
+    private fun statFs(customPath: String?): StatFs? {
+        val dir = customPath?.let { File(toFilePath(it)) }?.takeIf { it.isAbsolute } ?: context.filesDir
+        if (isOnMissingVolume(dir)) return null
+        // The folder is only created by the first download
+        val existing = generateSequence(dir) { it.parentFile }.firstOrNull { it.exists() } ?: return null
+        return runCatching { StatFs(existing.path) }.getOrNull()
     }
 
     fun cleanupOrphanedFiles(validTrackIds: Set<String>): Long {
