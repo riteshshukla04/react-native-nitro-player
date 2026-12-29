@@ -1,0 +1,51 @@
+---
+title: NitroUI
+description: Use the player in a NitroUI app with nitro-ui-player
+---
+
+[NitroUI](https://www.npmjs.com/package/nitro-ui-cli) apps use `nitro-ui-player`. It is built from the same player as `react-native-nitro-player`, so the HybridObjects, hooks, helpers and types are the same, imported from `nitro-ui-player`.
+
+It needs NitroUI 0.6 or later, which builds on Nitro Modules 1.0 (`nitro-core`).
+
+## Installation
+
+```sh
+bun add nitro-ui-player
+```
+
+`nitro-ui prepare`, which `bun install`, `bun run ios` and `bun run android` run, finds the package, generates its bindings and links its Swift and Kotlin sources into the app.
+
+### iOS
+
+Add the `audio` background mode to the app's `Info.plist`, so playback continues in the background and on the lock screen:
+
+```xml
+<key>UIBackgroundModes</key>
+<array>
+  <string>audio</string>
+</array>
+```
+
+### Android
+
+NitroUI compiles the package's Kotlin into its runtime library but does not merge a package's `AndroidManifest.xml`. Copy the permissions, the `NitroPlayerPlaybackService` and WorkManager services, the Cast options provider and the Android Auto `<queries>` entry from the [package README](https://www.npmjs.com/package/nitro-ui-player) into `android/app/src/main/AndroidManifest.xml`.
+
+## Usage
+
+```tsx
+import { PlayerQueue, TrackPlayer, useNowPlaying } from 'nitro-ui-player'
+
+await TrackPlayer.configure({ showInNotification: true })
+const playlistId = await PlayerQueue.createPlaylist('Favorites')
+await PlayerQueue.addTracksToPlaylist(playlistId, tracks)
+await PlayerQueue.loadPlaylist(playlistId, 0)
+await TrackPlayer.play()
+```
+
+## Differences from React Native
+
+- `TrackItem.extraPayload` is a `Record<string, AnyJSON>` from `nitro-core`, Nitro 1.0's replacement for `AnyMap`. Objects of strings, numbers, booleans, arrays and nested objects work the same.
+- `CastButton` takes NitroUI's `layout`, `style` and `onPress` props instead of `Pressable`'s.
+- Google Cast is inactive on iOS: the Google Cast SDK ships only as a CocoaPod, and NitroUI builds iOS packages with Swift Package Manager. `Cast` reports `no_devices_available` there. Cast works on Android.
+- JavaScript runs only while the app's NitroUI runtime does. React Native can start its runtime when a car or a media controller starts the app, and keep JS timers running in the background with a headless task; NitroUI has neither. Lazy track URLs (`onTracksNeedUpdate`), Android Auto's `onLoadChildren` and `onSearch` and CarPlay template loaders are answered only while the app's JS runs.
+- NitroUI reports no app state changes, so `useAudioOutputs` does not read the outputs again when the app returns to the foreground. It still updates when the outputs change.

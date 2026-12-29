@@ -3,8 +3,10 @@
 set -e
 
 SWIFT_DIRS=(
-  "react-native-nitro-player/ios"
-  "example/ios"
+  "packages/react-native-nitro-player/ios"
+  "packages/nitro-player-core/ios"
+  "packages/nitro-ui-player/ios"
+  "apps/example/ios"
 )
 
 # Try to find swift-format or swift format

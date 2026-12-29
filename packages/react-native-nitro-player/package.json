@@ -1,0 +1,210 @@
+{
+  "name": "react-native-nitro-player",
+  "version": "1.11.1",
+  "description": "A powerful audio player library for React Native with playlist management, playback controls, and support for Android Auto and CarPlay",
+  "main": "lib/src/index",
+  "module": "lib/src/index",
+  "types": "lib/src/index.d.ts",
+  "react-native": "src/index",
+  "source": "src/index",
+  "files": [
+    "src",
+    "core",
+    "react-native.config.js",
+    "lib",
+    "mock.js",
+    "mock.d.ts",
+    "nitrogen",
+    "android/build.gradle",
+    "android/consumer-rules.pro",
+    "android/gradle.properties",
+    "android/fix-prefab.gradle",
+    "android/CMakeLists.txt",
+    "android/src",
+    "ios/**/*.h",
+    "ios/**/*.m",
+    "ios/**/*.mm",
+    "ios/**/*.cpp",
+    "ios/**/*.swift",
+    "app.plugin.js",
+    "plugin",
+    "nitro.json",
+    "*.podspec",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "postinstall": "[ -d ../nitro-player-core ] && node ../../scripts/sync-core.mjs ; tsc || exit 0;",
+    "typecheck": "node ../../scripts/sync-core.mjs && tsc --noEmit",
+    "clean": "rm -rf android/build node_modules/**/android/build lib nitrogen tsconfig.tsbuildinfo core",
+    "lint": "eslint \"**/*.{js,ts,tsx}\" --fix",
+    "lint-ci": "eslint \"**/*.{js,ts,tsx}\" -f @jamesacarr/github-actions",
+    "typescript": "node ../../scripts/sync-core.mjs && tsc",
+    "specs": "node ../../scripts/sync-core.mjs && tsc && nitrogen --logLevel=\"debug\"",
+    "copy-readme": "cp ../../README.md README.md",
+    "release": "release-it",
+    "build": "bun run clean && bun run specs && bun run typescript && bun run copy-readme"
+  },
+  "keywords": [
+    "react-native",
+    "nitro"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/riteshshukla04/react-native-nitro-player"
+  },
+  "author": "Ritesh Shukla <riteshshukla2381@gmail.com> (https://github.com/riteshshukla04)",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/riteshshukla04/react-native-nitro-player/issues"
+  },
+  "homepage": "https://github.com/riteshshukla04/react-native-nitro-player#readme",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/"
+  },
+  "devDependencies": {
+    "@react-native/eslint-config": "0.86.0",
+    "@release-it-plugins/workspaces": "^5.0.3",
+    "@release-it/bumper": "^7.0.5",
+    "@release-it/conventional-changelog": "^10.0.1",
+    "@types/jest": "^29.5.14",
+    "@types/react": "^19.2.0",
+    "eslint": "^8.57.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-prettier": "^5.2.1",
+    "nitrogen": "^0.35.10",
+    "prettier": "^3.3.3",
+    "react": "19.2.3",
+    "react-native": "0.86.0",
+    "react-native-nitro-modules": "^0.35.10",
+    "release-it": "^19.0.4",
+    "typescript": "^5.8.3"
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-native": "*",
+    "react-native-nitro-modules": "*"
+  },
+  "eslintConfig": {
+    "root": true,
+    "extends": [
+      "@react-native",
+      "prettier"
+    ],
+    "plugins": [
+      "prettier"
+    ],
+    "overrides": [
+      {
+        "files": [
+          "app.plugin.js",
+          "plugin/**/*.js"
+        ],
+        "env": {
+          "node": true
+        },
+        "parserOptions": {
+          "requireConfigFile": false
+        }
+      }
+    ],
+    "rules": {
+      "prettier/prettier": [
+        "warn",
+        {
+          "quoteProps": "consistent",
+          "singleQuote": true,
+          "tabWidth": 2,
+          "trailingComma": "es5",
+          "useTabs": false
+        }
+      ]
+    }
+  },
+  "eslintIgnore": [
+    "node_modules/",
+    "lib/"
+  ],
+  "prettier": {
+    "quoteProps": "consistent",
+    "singleQuote": true,
+    "tabWidth": 2,
+    "trailingComma": "es5",
+    "useTabs": false,
+    "semi": false
+  },
+  "release-it": {
+    "npm": {
+      "publish": true,
+      "skipChecks": true
+    },
+    "git": {
+      "commitMessage": "chore: release ${version}",
+      "tagName": "v${version}",
+      "tagMatch": "v[0-9]*",
+      "requireCleanWorkingDir": false
+    },
+    "github": {
+      "release": true
+    },
+    "hooks": {
+      "before:release": "bun run clean && bun run specs && bun run typescript && bun run copy-readme"
+    },
+    "plugins": {
+      "@release-it/bumper": {
+        "in": "package.json",
+        "out": [
+          {
+            "file": "../../package.json",
+            "path": "version"
+          },
+          {
+            "file": "../../apps/example/package.json",
+            "path": "version"
+          }
+        ]
+      },
+      "@release-it/conventional-changelog": {
+        "preset": {
+          "name": "conventionalcommits",
+          "types": [
+            {
+              "type": "feat",
+              "section": "✨ Features"
+            },
+            {
+              "type": "perf",
+              "section": "💨 Performance Improvements"
+            },
+            {
+              "type": "fix",
+              "section": "🐛 Bug Fixes"
+            },
+            {
+              "type": "chore(deps)",
+              "section": "🛠️ Dependency Upgrades"
+            },
+            {
+              "type": "docs",
+              "section": "📚 Documentation"
+            }
+          ]
+        },
+        "commitsOpts": {
+          "path": [
+            ":/",
+            ":(top,exclude)packages/nitro-ui-player",
+            ":(top,exclude)apps/nitro-ui-example"
+          ]
+        },
+        "gitRawCommitsOpts": {
+          "path": [
+            ":/",
+            ":(top,exclude)packages/nitro-ui-player",
+            ":(top,exclude)apps/nitro-ui-example"
+          ]
+        }
+      }
+    }
+  }
+}

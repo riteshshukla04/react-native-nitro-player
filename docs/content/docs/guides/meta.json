@@ -2,6 +2,7 @@
   "title": "Guides",
   "pages": [
     "expo",
+    "nitro-ui",
     "queue-management",
     "offline-playback",
     "android-auto",

@@ -212,7 +212,7 @@ interface DownloadConfig {
   maxRetryAttempts?: number;
   backgroundDownloadsEnabled?: boolean;
   downloadArtwork?: boolean;
-  customDownloadPath?: string | null;
+  customDownloadPath?: string | null;    // Android only: absolute folder path, e.g. on an SD card
   wifiOnlyDownloads?: boolean;
 }
 ```

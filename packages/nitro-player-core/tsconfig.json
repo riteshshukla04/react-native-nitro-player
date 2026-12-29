@@ -1,0 +1,28 @@
+{
+  // For editors and `bun run typecheck:core`. The framework packages compile these files from their
+  // core/ copies, where `../../../src/platform/*` is the package's own src/platform. Here `rootDirs`
+  // resolves it against react-native-nitro-player.
+  "include": ["src"],
+  "compilerOptions": {
+    "rootDirs": ["..", "../react-native-nitro-player"],
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "jsx": "react",
+    "lib": ["esnext"],
+    "module": "esnext",
+    "moduleResolution": "node",
+    "noEmit": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitReturns": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "esnext",
+    "verbatimModuleSyntax": true
+  }
+}
