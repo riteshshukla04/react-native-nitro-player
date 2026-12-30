@@ -422,6 +422,11 @@ extension TrackPlayerCore {
       NitroPlayerLogger.log("TrackPlayerCore", "⚠️ Current item changed to nil")
       detachMetadataOutput()
       lastCurrentItemTrackId = nil
+      // The queue was emptied on purpose while the chosen track waits for its URL; updateTracks starts it
+      if let track = getCurrentTrack(), track.url.isEmpty,
+        !DownloadManagerCore.shared.isTrackDownloaded(trackId: track.id) {
+        return
+      }
       // Queue exhausted — handle PLAYLIST repeat
       if currentRepeatMode == .playlist && !currentTracks.isEmpty, let player = self.player {
         NitroPlayerLogger.log("TrackPlayerCore", "🔁 PLAYLIST repeat — rebuilding original queue and restarting")
