@@ -1574,6 +1574,44 @@ describe('TrackPlayer - Comprehensive Tests', () => {
             expect((await TrackPlayer.getNextTracks(5)).map(t => t.id)).toStrictEqual(['copy-lazy']);
         });
 
+        it('should wait for the url of the chosen track under playlist repeat', async () => {
+            const tracks = [
+                createTestTrack('wait-1', 'First', 6),
+                createTestTrack('wait-2', 'Second', 7),
+                createTestTrack('wait-3', 'Chosen', 8),
+            ];
+            const playingId = await PlayerQueue.createPlaylist('Playing Test');
+            const waitingId = await PlayerQueue.createPlaylist('Waiting Test');
+            createdPlaylistIds.push(playingId, waitingId);
+            await PlayerQueue.addTracksToPlaylist(playingId, tracks);
+            await PlayerQueue.addTracksToPlaylist(
+                waitingId,
+                tracks.map(t => (t.id === 'wait-3' ? { ...t, url: '' } : t))
+            );
+            await TrackPlayer.setRepeatMode('Playlist');
+            try {
+                await PlayerQueue.loadPlaylist(playingId);
+                await TrackPlayer.play();
+                await waitForPlaying();
+
+                // Clears the player until the URL arrives; that must not count as the queue ending.
+                await PlayerQueue.loadPlaylist(waitingId, 2);
+                await TrackPlayer.play();
+                await new Promise<void>(resolve => setTimeout(resolve, 1500));
+                let state = await TrackPlayer.getState();
+                expect(state.currentTrack?.id).toBe('wait-3');
+                expect(state.currentIndex).toBe(2);
+
+                await TrackPlayer.updateTracks([tracks[2]!]);
+                state = await waitForPlaying();
+                expect(state.currentState).toBe('playing');
+                expect(state.currentTrack?.id).toBe('wait-3');
+            } finally {
+                await TrackPlayer.setRepeatMode('off');
+                await TrackPlayer.pause();
+            }
+        });
+
         it('should resolve a playNext copy of a lazy track', async () => {
             const lazy = { ...createTestTrack('next-lazy', 'Lazy Next'), url: '' };
             const nextPlaylistId = await PlayerQueue.createPlaylist('PlayNext Copy Test');
