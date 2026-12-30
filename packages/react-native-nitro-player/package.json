@@ -1,6 +1,6 @@
 {
   "name": "react-native-nitro-player",
-  "version": "1.11.1",
+  "version": "1.12.0",
   "description": "A powerful audio player library for React Native with playlist management, playback controls, and support for Android Auto and CarPlay",
   "main": "lib/src/index",
   "module": "lib/src/index",
